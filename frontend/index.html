@@ -1,0 +1,191 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SecureVault AI</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<link rel="stylesheet" href="/static/style.css"/>
+</head>
+<body>
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="logo-icon"><i class="fas fa-shield-halved"></i></div>
+    <div class="logo-text"><span class="logo-main">SecureVault</span><span class="logo-sub">AI</span></div>
+  </div>
+  <nav class="sidebar-nav">
+    <a href="#" class="nav-item active" data-page="dashboard"><i class="fas fa-gauge-high"></i><span>Dashboard</span></a>
+    <a href="#" class="nav-item" data-page="scanner"><i class="fas fa-magnifying-glass-chart"></i><span>Scanner</span></a>
+    <a href="#" class="nav-item" data-page="detections"><i class="fas fa-triangle-exclamation"></i><span>Detections</span></a>
+    <a href="#" class="nav-item" data-page="history"><i class="fas fa-clock-rotate-left"></i><span>Scan History</span></a>
+    <a href="#" class="nav-item" data-page="about"><i class="fas fa-circle-info"></i><span>About</span></a>
+  </nav>
+  <div class="sidebar-footer">
+    <div class="university-badge"><i class="fas fa-graduation-cap"></i><span>University of Greenwich</span></div>
+    <div class="project-label">MSc Final Year Project 2025</div>
+  </div>
+</aside>
+<main class="main-content">
+  <header class="topbar">
+    <div class="topbar-left">
+      <button class="menu-toggle" id="menuToggle"><i class="fas fa-bars"></i></button>
+      <div class="breadcrumb" id="breadcrumb">Dashboard</div>
+    </div>
+    <div class="topbar-right">
+      <div class="threat-ticker"><i class="fas fa-circle-dot pulse-red"></i> System Active</div>
+      <button class="btn-icon" onclick="refreshAll()" title="Refresh"><i class="fas fa-rotate-right"></i></button>
+      <button class="btn-danger-sm" onclick="clearAll()"><i class="fas fa-trash"></i> Clear Data</button>
+    </div>
+  </header>
+  <section class="page active" id="page-dashboard">
+    <div class="page-header"><h1>Security Overview</h1><p>Real-time credential leak detection across cloud logs, CI/CD pipelines, and source code repositories</p></div>
+    <div class="kpi-grid">
+      <div class="kpi-card kpi-total"><div class="kpi-icon"><i class="fas fa-bug"></i></div><div class="kpi-body"><div class="kpi-value" id="kpi-total">0</div><div class="kpi-label">Total Threats</div></div></div>
+      <div class="kpi-card kpi-high"><div class="kpi-icon"><i class="fas fa-circle-xmark"></i></div><div class="kpi-body"><div class="kpi-value" id="kpi-high">0</div><div class="kpi-label">High Risk</div></div><div class="kpi-badge badge-high">CRITICAL</div></div>
+      <div class="kpi-card kpi-medium"><div class="kpi-icon"><i class="fas fa-circle-exclamation"></i></div><div class="kpi-body"><div class="kpi-value" id="kpi-medium">0</div><div class="kpi-label">Medium Risk</div></div><div class="kpi-badge badge-medium">WARNING</div></div>
+      <div class="kpi-card kpi-low"><div class="kpi-icon"><i class="fas fa-circle-check"></i></div><div class="kpi-body"><div class="kpi-value" id="kpi-low">0</div><div class="kpi-label">Low Risk</div></div><div class="kpi-badge badge-low">MONITOR</div></div>
+    </div>
+    <div class="charts-grid">
+      <div class="chart-card chart-large"><div class="chart-header"><h3><i class="fas fa-chart-bar"></i> Credential Types Detected</h3></div><div class="chart-body"><canvas id="chartTypes"></canvas></div></div>
+      <div class="chart-card"><div class="chart-header"><h3><i class="fas fa-chart-pie"></i> Risk Distribution</h3></div><div class="chart-body"><canvas id="chartRisk"></canvas></div></div>
+    </div>
+    <div class="charts-grid">
+      <div class="chart-card"><div class="chart-header"><h3><i class="fas fa-layer-group"></i> Detection Layer Performance</h3></div><div class="chart-body"><canvas id="chartLayers"></canvas></div></div>
+      <div class="chart-card chart-large"><div class="chart-header"><h3><i class="fas fa-file-code"></i> Threats by Source File</h3></div><div class="chart-body"><canvas id="chartFiles"></canvas></div></div>
+    </div>
+    <div class="section-card">
+      <div class="section-header"><h3><i class="fas fa-bolt"></i> Recent Detections</h3><span class="section-badge" id="recent-count">0 threats</span></div>
+      <div id="recent-detections-list" class="recent-list"></div>
+    </div>
+  </section>
+  <section class="page" id="page-scanner">
+    <div class="page-header"><h1>Credential Scanner</h1><p>Upload files or use synthetic samples to detect leaked credentials using our 3-layer AI detection engine</p></div>
+    <div class="pipeline-visual">
+      <div class="pipeline-step"><div class="step-icon step-1"><i class="fas fa-file-arrow-up"></i></div><div class="step-label">Input File</div><div class="step-desc">Code, logs, .env</div></div>
+      <div class="pipeline-arrow"><i class="fas fa-chevron-right"></i></div>
+      <div class="pipeline-step"><div class="step-icon step-2"><i class="fas fa-magnifying-glass"></i></div><div class="step-label">Layer 1: Regex</div><div class="step-desc">Pattern matching</div></div>
+      <div class="pipeline-arrow"><i class="fas fa-chevron-right"></i></div>
+      <div class="pipeline-step"><div class="step-icon step-3"><i class="fas fa-brain"></i></div><div class="step-label">Layer 2: NER</div><div class="step-desc">Entropy analysis</div></div>
+      <div class="pipeline-arrow"><i class="fas fa-chevron-right"></i></div>
+      <div class="pipeline-step"><div class="step-icon step-4"><i class="fas fa-robot"></i></div><div class="step-label">Layer 3: LLM</div><div class="step-desc">Semantic reasoning</div></div>
+      <div class="pipeline-arrow"><i class="fas fa-chevron-right"></i></div>
+      <div class="pipeline-step"><div class="step-icon step-5"><i class="fas fa-shield-halved"></i></div><div class="step-label">Risk Score</div><div class="step-desc">0-100 confidence</div></div>
+    </div>
+    <div class="scanner-grid">
+      <div class="section-card">
+        <div class="section-header"><h3><i class="fas fa-upload"></i> Upload File</h3></div>
+        <div class="upload-zone" id="uploadZone">
+          <input type="file" id="fileInput" accept=".py,.js,.ts,.env,.log,.json,.txt,.yml,.yaml" hidden/>
+          <div class="upload-icon"><i class="fas fa-cloud-arrow-up"></i></div>
+          <div class="upload-text">Drag and drop or <span class="upload-link" onclick="document.getElementById('fileInput').click()">browse file</span></div>
+          <div class="upload-hint">Supports: .py .js .env .log .json .txt .yml</div>
+        </div>
+        <button class="btn-primary btn-full" id="scanBtn" onclick="scanUploadedFile()" disabled><i class="fas fa-radar"></i> Scan File</button>
+      </div>
+      <div class="section-card">
+        <div class="section-header"><h3><i class="fas fa-flask"></i> Synthetic Samples</h3><span class="section-badge">Built-in Test Data</span></div>
+        <p class="sample-desc">Use pre-generated synthetic files with realistic fake credentials for demonstration and testing.</p>
+        <div class="sample-grid" id="sampleGrid"></div>
+      </div>
+    </div>
+    <div class="section-card" id="scanResultCard" style="display:none">
+      <div class="section-header"><h3><i class="fas fa-chart-line"></i> Scan Results</h3><span id="scan-result-badge" class="section-badge"></span></div>
+      <div class="scan-summary" id="scanSummary"></div>
+      <div id="scanResultsTable"></div>
+    </div>
+    <div class="scan-loader" id="scanLoader" style="display:none">
+      <div class="loader-content">
+        <div class="loader-spinner"></div>
+        <div class="loader-text">Scanning through 3-layer detection engine...</div>
+        <div class="loader-steps">
+          <div class="loader-step" id="ls1"><i class="fas fa-magnifying-glass"></i> Regex Pattern Matching</div>
+          <div class="loader-step" id="ls2"><i class="fas fa-brain"></i> NER Entropy Analysis</div>
+          <div class="loader-step" id="ls3"><i class="fas fa-robot"></i> LLM Semantic Reasoning</div>
+          <div class="loader-step" id="ls4"><i class="fas fa-calculator"></i> Confidence Scoring</div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="page" id="page-detections">
+    <div class="page-header"><h1>All Detections</h1><p>Complete log of all credential threats detected across all scanned files</p></div>
+    <div class="filter-bar">
+      <div class="filter-group"><label>Risk Level</label><select id="filterRisk" onchange="loadDetections()"><option value="">All Levels</option><option value="HIGH">High</option><option value="MEDIUM">Medium</option><option value="LOW">Low</option></select></div>
+      <div class="filter-group"><label>Search</label><input type="text" id="filterSearch" placeholder="Search file, type..." oninput="filterDetectionsTable()"/></div>
+      <div class="filter-group filter-count"><span id="detection-count-label">0 detections</span></div>
+    </div>
+    <div class="section-card"><div class="table-wrapper" id="detectionsTableWrapper"></div></div>
+  </section>
+  <section class="page" id="page-history">
+    <div class="page-header"><h1>Scan History</h1><p>Timeline of all file scans performed by the detection engine</p></div>
+    <div class="section-card"><div class="table-wrapper" id="historyTableWrapper"></div></div>
+  </section>
+  <section class="page" id="page-about">
+    <div class="page-header"><h1>About This Project</h1><p>SecureVault AI - MSc Final Year Project, University of Greenwich 2025</p></div>
+    <div class="about-grid">
+      <div class="about-card about-main">
+        <div class="about-icon"><i class="fas fa-shield-halved"></i></div>
+        <h2>SecureVault AI</h2>
+        <p>An intelligent cloud credential leak detection system combining three layers of AI-powered analysis to identify exposed API keys, passwords, tokens, and secrets in source code, CI/CD logs, and cloud audit trails.</p>
+        <div class="about-tags"><span class="tag">Data Science</span><span class="tag">Cybersecurity</span><span class="tag">NLP</span><span class="tag">Machine Learning</span><span class="tag">Cloud Security</span></div>
+      </div>
+      <div class="about-card">
+        <h3><i class="fas fa-triangle-exclamation"></i> The Problem</h3>
+        <p>Organizations expose sensitive credentials across code repositories, CI/CD pipelines, and cloud logs. Attackers use AI to automate large-scale scanning and harvesting of these leaked credentials.</p>
+        <ul class="about-list">
+          <li><i class="fas fa-circle-dot"></i> 12.8M secrets leaked on GitHub in 2024 (GitGuardian)</li>
+          <li><i class="fas fa-circle-dot"></i> Samsung ChatGPT credential leak incident (2023)</li>
+          <li><i class="fas fa-circle-dot"></i> CircleCI breach via stolen CI/CD tokens (2023)</li>
+          <li><i class="fas fa-circle-dot"></i> Average breach cost: $4.45M (IBM 2023)</li>
+        </ul>
+      </div>
+      <div class="about-card">
+        <h3><i class="fas fa-layer-group"></i> 3-Layer Detection Engine</h3>
+        <div class="layer-detail">
+          <div class="layer-item layer-1"><div class="layer-num">01</div><div><strong>Regex Scanner</strong><p>Pattern-based detection of known credential formats: AWS keys, GitHub tokens, JWT, Stripe keys, database URLs, and 15+ other patterns.</p></div></div>
+          <div class="layer-item layer-2"><div class="layer-num">02</div><div><strong>NER Engine</strong><p>Named Entity Recognition using Shannon entropy analysis to detect high-entropy strings in credential keyword contexts.</p></div></div>
+          <div class="layer-item layer-3"><div class="layer-num">03</div><div><strong>LLM Reasoning</strong><p>Semantic rule-based reasoning that understands credential assignment patterns, URL-embedded credentials, and risky variable naming.</p></div></div>
+        </div>
+      </div>
+      <div class="about-card">
+        <h3><i class="fas fa-code-branch"></i> Tech Stack</h3>
+        <div class="tech-grid">
+          <div class="tech-item"><i class="fab fa-python"></i><span>Python 3.11</span></div>
+          <div class="tech-item"><i class="fas fa-bolt"></i><span>FastAPI</span></div>
+          <div class="tech-item"><i class="fas fa-database"></i><span>SQLite</span></div>
+          <div class="tech-item"><i class="fab fa-html5"></i><span>HTML5 / CSS3</span></div>
+          <div class="tech-item"><i class="fab fa-js"></i><span>JavaScript</span></div>
+          <div class="tech-item"><i class="fas fa-chart-bar"></i><span>Chart.js</span></div>
+        </div>
+      </div>
+      <div class="about-card">
+        <h3><i class="fas fa-trophy"></i> Novelty vs Existing Tools</h3>
+        <table class="compare-table">
+          <thead><tr><th>Tool</th><th>Regex</th><th>NER</th><th>LLM</th><th>Dashboard</th></tr></thead>
+          <tbody>
+            <tr><td>GitGuardian</td><td><i class="fas fa-check text-green"></i></td><td><i class="fas fa-xmark text-red"></i></td><td><i class="fas fa-xmark text-red"></i></td><td><i class="fas fa-check text-green"></i></td></tr>
+            <tr><td>TruffleHog</td><td><i class="fas fa-check text-green"></i></td><td><i class="fas fa-xmark text-red"></i></td><td><i class="fas fa-xmark text-red"></i></td><td><i class="fas fa-xmark text-red"></i></td></tr>
+            <tr><td>Gitleaks</td><td><i class="fas fa-check text-green"></i></td><td><i class="fas fa-xmark text-red"></i></td><td><i class="fas fa-xmark text-red"></i></td><td><i class="fas fa-xmark text-red"></i></td></tr>
+            <tr class="highlight-row"><td><strong>SecureVault AI</strong></td><td><i class="fas fa-check text-green"></i></td><td><i class="fas fa-check text-green"></i></td><td><i class="fas fa-check text-green"></i></td><td><i class="fas fa-check text-green"></i></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div class="about-card">
+        <h3><i class="fas fa-user-graduate"></i> Project Details</h3>
+        <div class="project-details">
+          <div class="detail-row"><span>University</span><strong>University of Greenwich</strong></div>
+          <div class="detail-row"><span>Programme</span><strong>MSc Data Science</strong></div>
+          <div class="detail-row"><span>Year</span><strong>2024-2025</strong></div>
+          <div class="detail-row"><span>Domain</span><strong>Cloud Security / AI</strong></div>
+          <div class="detail-row"><span>Database</span><strong>SQLite (Local)</strong></div>
+          <div class="detail-row"><span>Backend</span><strong>FastAPI + Python</strong></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="toast-container" id="toastContainer"></div>
+<script src="/static/app.js"></script>
+</body>
+</html>
